@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AP Formation" />
+  <title>AP Formation — Auxiliaire Puéricultrice</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #22223b;
+      --accent: #e8a87c;
+      --accent2: #c77dff;
+      --text: #f0ede8;
+      --text-muted: #9a9aa8;
+      --success: #6fcf97;
+      --error: #eb5757;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── INSTALL BANNER ── */
+    #install-banner {
+      display: none;
+      position: fixed;
+      bottom: 80px;
+      left: 16px; right: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      z-index: 200;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    #install-banner.show { display: flex; }
+    #install-banner p { font-size: 13px; flex: 1; color: var(--text); line-height: 1.4; }
+    #install-banner button {
+      background: var(--accent);
+      color: #1a1a2e;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #install-close {
+      background: none !important;
+      color: var(--text-muted) !important;
+      padding: 4px !important;
+      font-size: 18px !important;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* ── HOME ── */
+    #home {
+      background: linear-gradient(160deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+      padding: 0 0 80px;
+    }
+
+    .home-hero {
+      padding: 60px 24px 32px;
+      text-align: center;
+      position: relative;
+    }
+    .home-hero::before {
+      content: '';
+      position: absolute;
+      top: -40px; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(232,168,124,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(232,168,124,0.15);
+      border: 1px solid rgba(232,168,124,0.3);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 300px;
+      margin: 0 auto 32px;
+    }
+
+    /* Progress ring */
+    .progress-ring-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .progress-ring { transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 8; }
+    .ring-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease; }
+    .ring-label {
+      position: absolute;
+      text-align: center;
+    }
+    .ring-label .pct { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--text); }
+    .ring-label .pct-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      padding: 0 24px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      flex: 1;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .stat-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: var(--accent);
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Module list */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      padding: 0 24px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .modules-list { padding: 0 24px; display: flex; flex-direction: column; gap: 12px; }
+    .module-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .module-card:active { transform: scale(0.98); }
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--module-color, var(--accent));
+    }
+    .module-header { display: flex; align-items: flex-start; gap: 14px; }
+    .module-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      background: var(--module-color-light, rgba(232,168,124,0.12));
+      flex-shrink: 0;
+    }
+    .module-info { flex: 1; }
+    .module-month { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .module-name { font-size: 16px; font-weight: 500; margin: 2px 0 6px; color: var(--text); }
+    .module-progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .module-progress-fill {
+      height: 100%;
+      background: var(--module-color, var(--accent));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .module-meta { display: flex; justify-content: space-between; margin-top: 8px; }
+    .module-lessons { font-size: 12px; color: var(--text-muted); }
+    .module-pct { font-size: 12px; color: var(--module-color, var(--accent)); font-weight: 500; }
+
+    /* ── LESSON SCREEN ── */
+    #lesson-screen {
+      background: var(--bg);
+      padding-bottom: 100px;
+    }
+    .lesson-topbar {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      gap: 12px;
+      position: sticky; top: 0;
+      background: rgba(15,15,26,0.95);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .back-btn {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      background: none;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .topbar-title { font-size: 15px; font-weight: 500; flex: 1; }
+    .topbar-progress { font-size: 12px; color: var(--text-muted); }
+
+    .lesson-hero {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .lesson-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .lesson-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .lesson-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+    .lesson-body { padding: 24px; }
+
+    .lesson-section {
+      margin-bottom: 28px;
+    }
+    .lesson-section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+    .lesson-text {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+    .lesson-text p { margin-bottom: 14px; }
+
+    .info-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--accent);
+    }
+    .info-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--accent); }
+    .info-card p, .info-card li { font-size: 14px; color: var(--text); line-height: 1.6; }
+    .info-card ul { padding-left: 18px; }
+    .info-card li { margin-bottom: 4px; }
+
+    .key-point {
+      background: rgba(232,168,124,0.08);
+      border: 1px solid rgba(232,168,124,0.2);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .key-point-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+    .key-point-text { font-size: 14px; line-height: 1.6; color: var(--text); }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--surface2);
+      padding: 10px 14px;
+      text-align: left;
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    td {
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      color: var(--text);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+    .quiz-btn {
+      display: block;
+      width: 100%;
+      background: var(--accent);
+      color: #1a1a2e;
+      border: none;
+      border-radius: var(--radius);
+      padding: 18px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: opacity 0.2s;
+    }
+    .quiz-btn:active { opacity: 0.85; }
+
+    /* ── QUIZ SCREEN ── */
+    #quiz-screen { background: var(--bg); padding-bottom: 100px; }
+
+    .quiz-header {
+      padding: 20px 24px 16px;
+      background: rgba(15,15,26,0.95);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 10;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .quiz-q-count { font-size: 13px; color: var(--text-muted); }
+    .quiz-score-live { font-size: 13px; color: var(--accent); font-weight: 500; }
+    .quiz-progress-bar { height: 4px; background: var(--surface2); border-radius: 4px; }
+    .quiz-progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+    .quiz-body { padding: 24px; }
+    .quiz-question {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      line-height: 1.4;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+    .quiz-context {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      border-left: 3px solid var(--accent2);
+    }
+
+    .answer-btn {
+      display: block;
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-align: left;
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.5;
+    }
+    .answer-btn:active { transform: scale(0.98); }
+    .answer-btn.correct { background: rgba(111,207,151,0.15); border-color: var(--success); color: var(--success); }
+    .answer-btn.wrong { background: rgba(235,87,87,0.12); border-color: var(--error); color: var(--error); }
+    .answer-btn.reveal { background: rgba(111,207,151,0.08); border-color: rgba(111,207,151,0.3); color: var(--success); }
+    .answer-btn:disabled { cursor: default; }
+
+    .explanation {
+      background: var(--surface2);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 12px 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+      display: none;
+    }
+    .explanation.show { display: block; animation: fadeUp 0.3s ease; }
+    .explanation strong { color: var(--accent); }
+
+    .next-btn {
+      display: none;
+      width: 100%;
+      background: var(--accent);
+      color: #1a1a2e;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+    .next-btn.show { display: block; animation: fadeUp 0.3s ease; }
+    .next-btn:active { opacity: 0.85; }
+
+    /* ── RESULTS ── */
+    .quiz-results {
+      padding: 40px 24px;
+      text-align: center;
+      display: none;
+    }
+    .quiz-results.show { display: block; animation: fadeUp 0.4s ease; }
+    .result-emoji { font-size: 60px; margin-bottom: 20px; }
+    .result-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .result-sub { font-size: 15px; color: var(--text-muted); margin-bottom: 28px; line-height: 1.6; }
+    .result-score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      border: 4px solid var(--accent);
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      color: var(--accent);
+      margin: 0 auto 32px;
+    }
+    .result-actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #1a1a2e;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ── PROGRESS SCREEN ── */
+    #progress-screen { background: var(--bg); padding: 0 0 80px; }
+    .progress-header { padding: 28px 24px 20px; }
+    .progress-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+    .progress-header p { font-size: 14px; color: var(--text-muted); }
+
+    .progress-module {
+      margin: 0 24px 12px;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .pm-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .pm-name { font-size: 14px; font-weight: 500; }
+    .pm-score { font-size: 13px; color: var(--accent); }
+    .pm-bar { height: 6px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+    .pm-fill { height: 100%; border-radius: 6px; background: var(--accent); transition: width 0.6s ease; }
+    .pm-lessons { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .lesson-dot {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .lesson-dot.done { background: rgba(111,207,151,0.2); color: var(--success); }
+    .lesson-dot.partial { background: rgba(232,168,124,0.2); color: var(--accent); }
+    .lesson-dot.pending { background: var(--surface2); color: var(--text-muted); }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(26,26,46,0.97);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      padding: 8px 0 env(safe-area-inset-bottom, 8px);
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 8px 0;
+      transition: color 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn span { font-size: 10px; font-weight: 500; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in { animation: fadeUp 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <p>📱 Installez l'appli sur votre téléphone pour y accéder hors ligne !</p>
+  <button id="install-btn">Installer</button>
+  <button id="install-close" class="btn-secondary">✕</button>
+</div>
+
+<!-- ══════════════════════ HOME ══════════════════════ -->
+<section id="home" class="screen active">
+  <div class="home-hero">
+    <div class="hero-badge">Programme DEAP 2025</div>
+    <h1 class="hero-title">Devenir<br><span>Auxiliaire<br>Puéricultrice</span></h1>
+    <p class="hero-sub">20 min par jour. 5 mois. Tout le programme officiel du CHIVA.</p>
+
+    <div class="progress-ring-wrap" style="position:relative;">
+      <svg class="progress-ring" width="120" height="120" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="50"/>
+        <circle class="ring-fill" id="main-ring" cx="60" cy="60" r="50"
+          stroke-dasharray="314"
+          stroke-dashoffset="314"/>
+      </svg>
+      <div class="ring-label">
+        <div class="pct" id="global-pct">0%</div>
+        <div class="pct-sub">avancement</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-val" id="stat-sessions">0</div>
+      <div class="stat-label">sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-quizzes">0</div>
+      <div class="stat-label">quiz faits</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-streak">0🔥</div>
+      <div class="stat-label">jours consécutifs</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Le programme</h2>
+  <div class="modules-list" id="modules-list"></div>
+</section>
+
+<!-- ══════════════════════ LESSON ══════════════════════ -->
+<section id="lesson-screen" class="screen">
+  <div class="lesson-topbar">
+    <button class="back-btn" onclick="showScreen('home')">←</button>
+    <span class="topbar-title" id="lesson-topbar-title">Leçon</span>
+    <span class="topbar-progress" id="lesson-topbar-progress"></span>
+  </div>
+  <div id="lesson-content"></div>
+</section>
+
+<!-- ══════════════════════ QUIZ ══════════════════════ -->
+<section id="quiz-screen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-meta">
+      <span class="quiz-q-count" id="quiz-q-count">Question 1/10</span>
+      <span class="quiz-score-live" id="quiz-score-live">Score : 0</span>
+    </div>
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div id="quiz-content"></div>
+    <div class="quiz-results" id="quiz-results"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PROGRESS ══════════════════════ -->
+<section id="progress-screen" class="screen">
+  <div class="progress-header">
+    <h2>Mon parcours</h2>
+    <p>Suivez votre progression module par module</p>
+  </div>
+  <div id="progress-content"></div>
+</section>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="showScreen('home');setNav('nav-home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Accueil</span>
+  </button>
+  <button class="nav-btn" id="nav-progress" onclick="showScreen('progress-screen');setNav('nav-progress');renderProgress()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>Progrès</span>
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
